@@ -2,41 +2,30 @@
 
 Read before changing code. `README.md` covers setup.
 
-## Verify before you push
+The full conventions live in [`.claude/rules/`](.claude/rules) — one file per topic. Claude Code loads them automatically for matching files; other agents and humans should read the ones relevant to the change:
 
-```bash
-yarn validate   # typecheck, lint (0 warnings), format check, tests
-```
+| Changing…                     | Read                                                                           |
+| ----------------------------- | ------------------------------------------------------------------------------ |
+| anything                      | `architecture.md`, `security.md`                                               |
+| a feature module              | `modules.md`, `data-fetching.md`, `state.md`, `analytics.md`                   |
+| UI (`*.tsx`)                  | `components.md`, `styling.md`, `accessibility.md`, `i18n.md`, `performance.md` |
+| navigation / screens          | `navigation.md`                                                                |
+| tests                         | `testing.md`                                                                   |
+| `app.config.ts`, deps, native | `native.md`                                                                    |
 
-Native folders are generated (CNG). Change native config through `app.config.ts` and config plugins, never by hand-editing `ios/` or `android/`.
+Step-by-step playbooks for common tasks are in [`.claude/skills/`](.claude/skills) (new module, new screen, new component, API integration, translations, tests, review, release, dependencies, debugging, SDK upgrades, design implementation, performance).
 
-## Architecture rules
+## Non-negotiables
 
-- New features: `yarn module <name>`, then add the route to `src/navigation/types.ts` and register the screen.
-- `core/` never imports from `modules/`. Modules never import from each other's internals except through clearly shared services (prefer moving shared code into `core/` or `components/`).
-- Screens: JSX only. Logic in hooks; hooks return a flat object.
-- Services: typed async functions, names end in `Async`, use `http` from `@/core/api`, no React. Never call `fetch` directly.
-- Data: `useQuery` / `useMutation` in hooks. Keys from `queryKeys`. Pass `signal` for cancellation. Mutations never auto-retry.
-- State: Zustand for global client state (`src/stores`, or `modules/<m>/stores`). Persist only what must survive restarts, via `zustandStorage`. Never persist secrets outside `secureStorage`.
-- Analytics: event names in `core/analytics/events.ts`; a `<Feature>Analytics` class per module; call it from hooks only. Never import vendor SDKs in features.
-- Errors: show `ApiRequestBoundary` / `ApiRequestFailure`; messages via `getErrorMessage`. Never show raw errors to users.
-
-## UI rules
-
-- Primitives only: `AppView`, `AppText`, `AppPressable`, `AppButton`, `AppTextInput`, `AppScreen`, `Skeleton`; `Image` from `expo-image`.
-- Styles: `makeStyles(theme => StyleSheet.create(...))` at the bottom of the component file. Colors from `theme.colors`, spacing/radius/type from tokens. No raw hex, no magic numbers except intrinsic sizes.
-- Strings: `t('key')`; add every new key to all locales in `src/core/i18n/locales`.
-- Loading: content-shaped skeleton for first load; keep showing data during refetch.
-- Accessibility: every pressable has a role and label; inputs have labels; touch targets ≥ 44pt.
-- Split components over ~40 lines; give stateful components their own hook.
-
-## Naming
-
-- Components `PascalCase.tsx`; hooks `useThing.ts`; utilities `camelCase.ts`.
-- Interfaces `I`-prefixed; prefer `interface` for shapes, `type` for unions.
-- `switch` over `if/else` chains for 3+ variants.
+- `yarn validate` passes before every push (typecheck, lint with 0 warnings, format, tests).
+- Screens render; hooks hold logic; services call `http`. Hooks return flat objects.
+- Shared primitives only (`@/components/ui`); theme tokens only; every string through `t()` in every locale.
+- Server state in TanStack Query, client state in Zustand, secrets only in SecureStore.
+- Every API-driven screen: content-shaped skeleton + `ApiRequestBoundary` with retry. Writes are never auto-retried.
+- Native folders are generated (CNG): change `app.config.ts` / config plugins, never `ios/` or `android/`.
+- New shared components get a test and a Component Gallery entry.
 
 ## Git
 
-- Branch from `main`; open a PR; CI must pass. Direct pushes to `main` are blocked by the pre-push hook.
-- Conventional commits: `feat:`, `fix:`, `chore:`, `refactor:`, `test:`, `docs:`.
+- Branch from `main` (`feat/…`, `fix/…`); open a PR; CI must pass. Direct pushes to `main` are blocked by the pre-push hook.
+- Conventional commits: `type(scope): summary`. See `.claude/skills/pr-conventions`.

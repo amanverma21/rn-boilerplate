@@ -2,6 +2,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { useCallback, useEffect, useState } from 'react';
 
 import { OfflineBanner } from '@/components/common';
+import { DialogHost, ToastHost } from '@/components/feedback';
 import { logger } from '@/core/logger/logger';
 import { NavigationRoot } from '@/navigation/NavigationRoot';
 
@@ -30,6 +31,8 @@ export default function App() {
     <AppProviders>
       <NavigationRoot onReady={onNavigationReady} />
       <OfflineBanner />
+      <ToastHost />
+      <DialogHost />
     </AppProviders>
   );
 }

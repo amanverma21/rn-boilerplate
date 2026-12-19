@@ -1,3 +1,4 @@
+import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { type PropsWithChildren } from 'react';
 import { StyleSheet } from 'react-native';
@@ -14,7 +15,9 @@ export const AppProviders = ({ children }: PropsWithChildren) => (
     <SafeAreaProvider>
       <ThemeProvider>
         <ErrorBoundary>
-          <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+          <QueryClientProvider client={queryClient}>
+            <BottomSheetModalProvider>{children}</BottomSheetModalProvider>
+          </QueryClientProvider>
         </ErrorBoundary>
       </ThemeProvider>
     </SafeAreaProvider>

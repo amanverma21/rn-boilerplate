@@ -46,3 +46,14 @@ jest.mock('expo-secure-store', () => {
 jest.mock('@react-native-community/netinfo', () =>
   require('@react-native-community/netinfo/jest/netinfo-mock.js')
 );
+
+jest.mock('react-native-reanimated', () => require('react-native-reanimated/mock'));
+
+// Icon fonts load asynchronously and trigger act() warnings; render the glyph name instead.
+jest.mock('@expo/vector-icons', () => {
+  const React = require('react');
+  const { Text } = require('react-native');
+  const Icon = ({ name, ...props }: { name: string }) => React.createElement(Text, props, name);
+  Icon.glyphMap = {};
+  return { Ionicons: Icon, MaterialIcons: Icon, MaterialCommunityIcons: Icon, Feather: Icon };
+});

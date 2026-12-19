@@ -9,8 +9,10 @@ export type ThemePreference = 'system' | 'light' | 'dark';
 interface IPreferencesState {
   theme: ThemePreference;
   language: Language;
+  notificationsEnabled: boolean;
   setTheme: (theme: ThemePreference) => void;
   setLanguage: (language: Language) => void;
+  setNotificationsEnabled: (enabled: boolean) => void;
 }
 
 export const usePreferencesStore = create<IPreferencesState>()(
@@ -18,14 +20,20 @@ export const usePreferencesStore = create<IPreferencesState>()(
     set => ({
       theme: 'system',
       language: getDeviceLanguage(),
+      notificationsEnabled: true,
       setTheme: theme => set({ theme }),
       setLanguage: language => set({ language }),
+      setNotificationsEnabled: notificationsEnabled => set({ notificationsEnabled }),
     }),
     {
       name: 'preferences',
       version: 1,
       storage: zustandStorage,
-      partialize: ({ theme, language }) => ({ theme, language }),
+      partialize: ({ theme, language, notificationsEnabled }) => ({
+        theme,
+        language,
+        notificationsEnabled,
+      }),
     }
   )
 );

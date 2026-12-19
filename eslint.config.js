@@ -56,12 +56,12 @@ module.exports = defineConfig([
     },
   },
   {
-    // UI primitives are the one place allowed to wrap raw RN components.
-    files: ['src/components/ui/**'],
+    // UI primitives wrap raw RN components; tests may render raw ones as fixtures.
+    files: ['src/components/ui/**', '**/__tests__/**', 'jest.setup.ts'],
     rules: { 'no-restricted-imports': 'off' },
   },
   {
-    files: ['*.js', 'scripts/**/*.js'],
+    files: ['*.js', 'scripts/**/*.js', '.claude/hooks/*.js'],
     languageOptions: {
       globals: {
         __dirname: 'readonly',

@@ -1,6 +1,7 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
 import { LoginScreen } from '@/modules/auth/screens/LoginScreen';
+import { ComponentGalleryScreen } from '@/modules/dev/screens/ComponentGalleryScreen';
 import { PostDetailScreen } from '@/modules/home/screens/PostDetailScreen';
 import { useAuthStore } from '@/stores/authStore';
 import { useTheme } from '@/theme';
@@ -30,6 +31,11 @@ export const RootNavigator = () => {
             name={Routes.PostDetail}
             component={PostDetailScreen}
             options={({ route }) => ({ title: route.params.title ?? '' })}
+          />
+          <Stack.Screen
+            name={Routes.ComponentGallery}
+            component={ComponentGalleryScreen}
+            options={{ title: 'Components' }}
           />
         </>
       ) : (

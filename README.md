@@ -2,7 +2,7 @@
 
 Production-ready starting point for a React Native app. Expo SDK 54 (dev client, CNG), React Native 0.81 (New Architecture), React 19, strict TypeScript.
 
-Login → tabs (Home, Settings) → detail screen, wired end to end against a public demo API, so `yarn ios` shows a working app on first run.
+Login → tabs (Home, Settings) → detail screen, wired end to end against a public demo API, so `yarn ios` shows a working app on first run. Ships with 25 UI components, toasts and dialogs, 10 hooks, 42 tests, and a full Claude Code setup (rules, skills, agents, hooks).
 
 ## Stack
 
@@ -61,11 +61,15 @@ src/
 │   └── logger/
 ├── theme/          Colors, tokens, ThemeProvider, normalize
 ├── components/
-│   ├── ui/         Primitives: AppView, AppText, AppPressable, AppButton, AppTextInput, AppScreen, Skeleton
-│   └── common/     ErrorBoundary, ApiRequestBoundary, ApiRequestFailure, OfflineBanner
+│   ├── ui/         25 primitives (see below)
+│   ├── common/     ErrorBoundary, ApiRequestBoundary, ApiRequestFailure, OfflineBanner
+│   └── feedback/   toast + dialog (imperative, store-driven)
 ├── navigation/     Navigators, typed route params, linking
 ├── stores/         Global zustand stores (auth, preferences)
-├── hooks/          Shared hooks
+├── hooks/          useTranslation, useDebounce, useAppState, useBackHandler, useBoolean,
+│                   useInterval, useKeyboard, usePrevious, useRefreshOnFocus, useNetworkStatus
+├── utils/          format (currency, dates, relative time, masking), async helpers
+├── test/           renderWithProviders + test QueryClient
 └── modules/        Features. One folder per feature:
     └── <feature>/
         ├── screens/     Thin, JSX only
@@ -77,9 +81,35 @@ src/
         └── utils/       Pure helpers + tests
 ```
 
+## Components
+
+All from `@/components/ui`, themed (light/dark), accessible, and shown in the in-app **Component gallery** (Settings → Component gallery, non-production builds).
+
+| Group    | Components                                                                                                                  |
+| -------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Layout   | `AppView`, `AppScreen`, `AppHeader`, `AppCard`, `AppDivider`, `AppSpacer`                                                   |
+| Text     | `AppText` (display, h1–h3, body, caption, label)                                                                            |
+| Actions  | `AppButton` (primary, secondary, ghost, danger, loading), `AppPressable`, `AppChip`                                         |
+| Inputs   | `AppTextInput`, `AppSearchBar` (debounced), `AppOtpInput` (SMS autofill), `AppCheckbox`, `AppSwitch`, `AppSegmentedControl` |
+| Display  | `AppImage` (cached, fallback), `AppIcon`, `AppAvatar` (photo or initials), `AppBadge`, `AppListItem`                        |
+| Overlays | `AppBottomSheet`, `LoadingOverlay`, `toast.success/error/info()`, `await dialog.confirm()`                                  |
+| States   | `Skeleton`, `AppLoader`, `EmptyState`, `ApiRequestBoundary`, `ApiRequestFailure`, `OfflineBanner`, `ErrorBoundary`          |
+
+## Claude Code setup (`.claude/`)
+
+| Path            | What it does                                                                                                                                                                                                                                                    |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `rules/`        | 14 conventions files (architecture, modules, components, styling, data fetching, state, navigation, i18n, analytics, testing, accessibility, performance, security, native). Each loads automatically for the files it covers.                                  |
+| `skills/`       | `setup-new-app`, `new-feature-module`, `new-screen`, `new-component`, `api-integration`, `add-translation`, `write-tests`, `review-pr`, `pr-conventions`, `release`, `add-dependency`, `debug-app`, `upgrade-expo-sdk`, `implement-design`, `performance-audit` |
+| `agents/`       | `code-reviewer` (read-only review against the rules), `test-writer`                                                                                                                                                                                             |
+| `hooks/`        | Blocks edits to generated/sensitive paths (`ios/`, `android/`, `.env*`, `yarn.lock`); formats and lint-fixes every file Claude edits                                                                                                                            |
+| `settings.json` | Allows the validate/test/lint commands; denies reading secrets, force-push, store submission and production OTA                                                                                                                                                 |
+
+Personal overrides go in `.claude/settings.local.json` (git-ignored).
+
 ## Conventions
 
-See [AGENTS.md](AGENTS.md). The short version:
+See [AGENTS.md](AGENTS.md) and [.claude/rules](.claude/rules). The short version:
 
 - Screens render; hooks think; services fetch. Hooks return flat objects.
 - Use `App*` primitives, never raw `Text` / `TouchableOpacity` / RN `Image` (lint-enforced).
@@ -93,6 +123,8 @@ See [AGENTS.md](AGENTS.md). The short version:
 `APP_ENV` (`development` | `preview` | `production`) is set by the yarn scripts and `eas.json`. It drives the app name, bundle id / package suffix, URL scheme, and API base URL. API URLs come from `EXPO_PUBLIC_API_URL_*` (see `.env.example`); in EAS, set them as environment variables per environment.
 
 ## Make it yours
+
+With Claude Code, ask it to run the `setup-new-app` skill. By hand:
 
 1. In `app.config.ts`, set `BASE` (name, slug, scheme, bundle id, EAS owner + project id).
 2. Replace `assets/images/*` (icon 1024², adaptive icon, splash).

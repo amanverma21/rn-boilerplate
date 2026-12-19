@@ -34,3 +34,7 @@ yarn-error.*
 .vscode/*
 !.vscode/extensions.json
 !.vscode/settings.json
+
+# claude code (personal overrides)
+.claude/settings.local.json
+CLAUDE.local.md

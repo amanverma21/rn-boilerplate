@@ -9,6 +9,7 @@ export const Routes = {
   Home: 'Home',
   Settings: 'Settings',
   PostDetail: 'PostDetail',
+  ComponentGallery: 'ComponentGallery',
 } as const;
 
 export type MainTabParamList = {
@@ -20,6 +21,7 @@ export type RootStackParamList = {
   [Routes.Login]: undefined;
   [Routes.Main]: NavigatorScreenParams<MainTabParamList>;
   [Routes.PostDetail]: { postId: number; title?: string };
+  [Routes.ComponentGallery]: undefined;
 };
 
 export type RootStackScreenProps<T extends keyof RootStackParamList> = NativeStackScreenProps<

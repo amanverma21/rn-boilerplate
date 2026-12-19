@@ -38,6 +38,8 @@ export interface IThemeColors {
   error: string;
   info: string;
   skeleton: string;
+  shadow: string;
+  backdrop: string;
 }
 
 export const lightColors: IThemeColors = {
@@ -56,6 +58,8 @@ export const lightColors: IThemeColors = {
   error: palette.red500,
   info: palette.blue500,
   skeleton: palette.grey200,
+  shadow: palette.black,
+  backdrop: 'rgba(0, 0, 0, 0.45)',
 };
 
 export const darkColors: IThemeColors = {
@@ -74,4 +78,6 @@ export const darkColors: IThemeColors = {
   error: palette.red500,
   info: palette.blue500,
   skeleton: palette.dark2,
+  shadow: palette.black,
+  backdrop: 'rgba(0, 0, 0, 0.6)',
 };
