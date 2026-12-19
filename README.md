@@ -23,7 +23,7 @@ Login → tabs (Home, Settings) → detail screen, wired end to end against a pu
 
 ## Getting started
 
-Requires Node 20.19.4+ (`nvm use`), Yarn 1, Xcode and/or Android Studio.
+Requires Node 22.17+ (`nvm use`), Yarn 1, Xcode and/or Android Studio.
 
 ```bash
 yarn install
